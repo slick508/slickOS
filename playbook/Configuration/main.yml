@@ -1,0 +1,35 @@
+---
+title: slickOS v1.0.0 Main Orchestrator
+description: Applies slickOS competitive gaming optimizations safely across Windows 10 22H2+ and Windows 11 (22H2-26H2).
+actions:
+  - !status: {status: 'Saving pre-install system backup snapshot'}
+  - !task: {path: 'Tasks\00-backup-state.yml'}
+
+  - !status: {status: 'Removing non-essential consumer bloatware'}
+  - !task: {path: 'Tasks\01-debloat.yml'}
+
+  - !status: {status: 'Disabling telemetry, CEIP tasks, and diagnostic ETW logs'}
+  - !task: {path: 'Tasks\02-telemetry.yml'}
+
+  - !status: {status: 'Optimizing background services and maintenance'}
+  - !task: {path: 'Tasks\03-services.yml'}
+
+  - !status: {status: 'Configuring clean BCD timers and X3D/hybrid-safe power plan'}
+  - !task: {path: 'Tasks\04-latency-power.yml'}
+
+  - !status: {status: 'Tuning CPU scheduling, MMCSS, HAGS, FTH, NTFS, and input'}
+  - !task: {path: 'Tasks\05-cpu-gpu-storage.yml'}
+
+  - !status: {status: 'Optimizing network adapter stability'}
+  - !task: {path: 'Tasks\06-network.yml'}
+
+  - !status: {status: 'Applying Windows 11 specific optimizations'}
+  - !task: {path: 'Tasks\07-win11-only.yml', builds: ['>=22000']}
+
+  - !status: {status: 'Applying selected security, update, and UI options'}
+  - !task: {path: 'Tasks\08-optional-features.yml'}
+
+  - !status: {status: 'Installing selected browser and base apps'}
+  - !task: {path: 'Tasks\09-browsers-apps.yml'}
+
+  - !status: {status: 'Finalizing slickOS v1.0.0 configuration'}

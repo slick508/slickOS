@@ -1,0 +1,28 @@
+---
+title: Network Stability Optimizations
+description: Disables network throttling, SMB bandwidth throttling, and NIC power-saving features while preserving Teredo, Interrupt Moderation defaults, and TCP congestion provider stability.
+actions:
+  # Disable NetworkThrottlingIndex (0xffffffff = 4294967295)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NetworkThrottlingIndex', type: REG_DWORD, data: '4294967295'}
+
+  # Disable SMB bandwidth throttling
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters', value: 'EnableBandwidthThrottling', type: REG_DWORD, data: '0'}
+
+  # Disable NIC power-saving features (EEE, Green Ethernet, DMA Coalescing) on active physical adapters
+  - !powerShell:
+      command: |
+        $adapters = Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' }
+        foreach ($nic in $adapters) {
+            Disable-NetAdapterPowerManagement -Name $nic.Name -ErrorAction SilentlyContinue
+            $props = @(
+                "Energy-Efficient Ethernet",
+                "EEE",
+                "Green Ethernet",
+                "Power Saving Mode",
+                "Ultra Low Power Mode",
+                "DMA Coalescing"
+            )
+            foreach ($p in $props) {
+                Set-NetAdapterAdvancedProperty -Name $nic.Name -DisplayName $p -DisplayValue "Disabled" -ErrorAction SilentlyContinue
+            }
+        }

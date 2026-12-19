@@ -1,0 +1,116 @@
+---
+title: Optional Security, Update, Service, and UI Features
+description: Applies user selections from AME Wizard FeaturePages cleanly and reversibly.
+actions:
+  # Max Latency option: Disable VBS / Memory Integrity (HVCI)
+  - !registryValue:
+      path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard'
+      value: 'EnableVirtualizationBasedSecurity'
+      type: REG_DWORD
+      data: '0'
+      option: 'security-max-latency'
+  - !registryValue:
+      path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity'
+      value: 'Enabled'
+      type: REG_DWORD
+      data: '0'
+      option: 'security-max-latency'
+
+  # Windows Update: Disabled (Default) — stops automatic updates & update services
+  - !registryValue:
+      path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+      value: 'NoAutoUpdate'
+      type: REG_DWORD
+      data: '1'
+      option: 'update-disabled'
+  - !registryValue:
+      path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+      value: 'AUOptions'
+      type: REG_DWORD
+      data: '1'
+      option: 'update-disabled'
+  - !registryValue:
+      path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+      value: 'DisableOSUpgrade'
+      type: REG_DWORD
+      data: '1'
+      option: 'update-disabled'
+  - !registryValue:
+      path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+      value: 'ExcludeWUDriversInQualityUpdate'
+      type: REG_DWORD
+      data: '1'
+      option: 'update-disabled'
+  - !registryValue:
+      path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization'
+      value: 'DODownloadMode'
+      type: REG_DWORD
+      data: '0'
+      option: 'update-disabled'
+  - !service: {name: 'wuauserv', operation: change, startup: 4, option: 'update-disabled'}
+  - !service: {name: 'UsoSvc', operation: change, startup: 4, option: 'update-disabled'}
+  - !service: {name: 'WaaSMedicSvc', operation: change, startup: 4, option: 'update-disabled', errorAction: Ignore}
+
+  # Windows Update: Notify Only (Optional)
+  - !registryValue:
+      path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+      value: 'NoAutoUpdate'
+      type: REG_DWORD
+      data: '0'
+      option: 'update-notify'
+  - !registryValue:
+      path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+      value: 'AUOptions'
+      type: REG_DWORD
+      data: '2'
+      option: 'update-notify'
+
+  # Optional: Set Windows Search Indexing (WSearch) to Manual
+  - !service: {name: 'WSearch', operation: change, startup: 3, option: 'opt-disable-search-index'}
+
+  # Optional: Competitive Visuals (disable heavy animations, keep ClearType fonts & window drag)
+  - !registryValue:
+      path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects'
+      value: 'VisualFXSetting'
+      type: REG_DWORD
+      data: '3'
+      option: 'opt-competitive-visuals'
+  - !registryValue:
+      path: 'HKCU\Control Panel\Desktop\WindowMetrics'
+      value: 'MinAnimate'
+      type: REG_SZ
+      data: '0'
+      option: 'opt-competitive-visuals'
+  - !registryValue:
+      path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+      value: 'EnableTransparency'
+      type: REG_DWORD
+      data: '0'
+      option: 'opt-competitive-visuals'
+  - !registryValue:
+      path: 'HKCU\Control Panel\Desktop'
+      value: 'FontSmoothing'
+      type: REG_SZ
+      data: '2'
+      option: 'opt-competitive-visuals'
+
+  # Optional: Disable Microsoft Edge Startup Boost & Background Mode
+  - !registryValue:
+      path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
+      value: 'StartupBoostEnabled'
+      type: REG_DWORD
+      data: '0'
+      option: 'opt-disable-edge-bg'
+  - !registryValue:
+      path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
+      value: 'BackgroundModeEnabled'
+      type: REG_DWORD
+      data: '0'
+      option: 'opt-disable-edge-bg'
+
+  # Optional: Disable Bluetooth services
+  - !service: {name: 'bthserv', operation: change, startup: 4, option: 'opt-disable-bluetooth'}
+  - !service: {name: 'BTAGService', operation: change, startup: 4, option: 'opt-disable-bluetooth'}
+
+  # Optional: Disable Print Spooler service
+  - !service: {name: 'Spooler', operation: change, startup: 4, option: 'opt-disable-printing'}

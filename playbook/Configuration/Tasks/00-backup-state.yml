@@ -1,0 +1,5 @@
+---
+title: Pre-Install Backup Snapshot
+description: Captures original Windows registry, power scheme, BCD, and hardware info in C:\ProgramData\slickOS\backups before any tweak is applied.
+actions:
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "backup-defaults.ps1"', exeDir: true, wait: true}

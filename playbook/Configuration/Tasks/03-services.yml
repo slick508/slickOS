@@ -1,0 +1,18 @@
+---
+title: Safe Background Services and Maintenance Tuning
+description: Disables strictly non-essential telemetry/legacy services and sets SysMain to Manual while preserving Store, Xbox, Audio, Network, Anti-Cheats, and SSD TRIM maintenance.
+actions:
+  # Disable telemetry & legacy consumer services (safe on Win10 22H2+ and Win11 22H2-26H2)
+  - !service: {name: 'DiagTrack', operation: change, startup: 4}
+  - !service: {name: 'dmwappushservice', operation: change, startup: 4}
+  - !service: {name: 'MapsBroker', operation: change, startup: 4}
+  - !service: {name: 'RetailDemo', operation: change, startup: 4}
+  - !service: {name: 'RemoteRegistry', operation: change, startup: 4}
+  - !service: {name: 'Fax', operation: change, startup: 4}
+  - !service: {name: 'WMPNetworkSvc', operation: change, startup: 4}
+
+  # Set SysMain (Superfetch) to Manual (reduces background disk I/O spikes on NVMe SSDs without breaking anything)
+  - !service: {name: 'SysMain', operation: change, startup: 3}
+
+  # Keep Automatic Maintenance enabled for SSD TRIM, but prevent it from waking the PC
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance', value: 'WakeUp', type: REG_DWORD, data: '0'}

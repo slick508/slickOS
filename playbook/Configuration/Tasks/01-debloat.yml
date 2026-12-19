@@ -1,0 +1,42 @@
+---
+title: Surgical Consumer Debloat
+description: Removes non-essential consumer UWP apps and clears shell caches while preserving Microsoft Store, VCLibs/UI.Xaml, Xbox Game Bar/Gaming Services, Audio, and Drivers.
+actions:
+  # Consumer bloatware & preinstalled promotional apps
+  - !appx: {name: '*Clipchamp*', type: family}
+  - !appx: {name: '*BingNews*', type: family}
+  - !appx: {name: '*BingWeather*', type: family}
+  - !appx: {name: '*BingFinance*', type: family}
+  - !appx: {name: '*BingSports*', type: family}
+  - !appx: {name: '*MicrosoftSolitaireCollection*', type: family}
+  - !appx: {name: '*GetHelp*', type: family}
+  - !appx: {name: '*Getstarted*', type: family}
+  - !appx: {name: '*MicrosoftOfficeHub*', type: family}
+  - !appx: {name: '*People*', type: family}
+  - !appx: {name: '*PowerAutomateDesktop*', type: family}
+  - !appx: {name: '*Todos*', type: family}
+  - !appx: {name: '*WindowsFeedbackHub*', type: family}
+  - !appx: {name: '*WindowsMaps*', type: family}
+  - !appx: {name: '*YourPhone*', type: family}
+  - !appx: {name: '*ZuneMusic*', type: family}
+  - !appx: {name: '*ZuneVideo*', type: family}
+  - !appx: {name: '*MicrosoftTeams*', type: family}
+  - !appx: {name: '*MSTeams*', type: family}
+  - !appx: {name: '*OutlookForWindows*', type: family}
+  - !appx: {name: '*QuickAssist*', type: family}
+  - !appx: {name: '*Windows.DevHome*', type: family}
+  - !appx: {name: '*MixedReality.Portal*', type: family}
+  - !appx: {name: '*Microsoft3DViewer*', type: family}
+  - !appx: {name: '*MSPaint*', type: family}
+  - !appx: {name: '*SkypeApp*', type: family}
+  - !appx: {name: '*549981C3F5F10*', type: family} # Cortana
+  - !appx: {name: '*Disney*', type: family}
+  - !appx: {name: '*Spotify*', type: family}
+  - !appx: {name: '*TikTok*', type: family}
+  - !appx: {name: '*Instagram*', type: family}
+  - !appx: {name: '*Facebook*', type: family}
+  - !appx: {name: '*LinkedInforWindows*', type: family}
+
+  # Clear shell UI caches cleanly (AME Wizard best practice)
+  - !appx: {name: '*Client.CBS*', operation: clearCache}
+  - !appx: {name: '*StartMenuExperienceHost*', operation: clearCache}

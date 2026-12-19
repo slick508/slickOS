@@ -1,0 +1,19 @@
+# Build artifacts & staging
+dist/_staging/
+*.log
+
+# Rust tweaker build output
+tweaker/target/
+
+# Legacy unused v0.1/v0.2 drafts
+playbook/Executables/apply-power-and-msi.ps1
+playbook/Configuration/Tasks/03-latency-power.yml
+playbook/Configuration/Tasks/04-cpu-gpu-mmcss.yml
+playbook/Configuration/Tasks/05-network.yml
+playbook/Configuration/Tasks/06-win11-only.yml
+playbook/Configuration/Tasks/07-security-options.yml
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
