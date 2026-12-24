@@ -1,6 +1,6 @@
 ---
-title: Surgical Consumer Debloat
-description: Removes non-essential consumer UWP apps and clears shell caches while preserving Microsoft Store, VCLibs/UI.Xaml, Xbox Game Bar/Gaming Services, Audio, and Drivers.
+title: Surgical Consumer Debloat, OneDrive, and Optional Removals
+description: Removes consumer bloatware, Copilot, Widgets, and OneDrive while preserving Calculator, Photos, Notepad, Paint, Snipping Tool, Store, and Xbox Game Bar (unless opted out).
 actions:
   # Consumer bloatware & preinstalled promotional apps
   - !appx: {name: '*Clipchamp*', type: family}
@@ -8,6 +8,7 @@ actions:
   - !appx: {name: '*BingWeather*', type: family}
   - !appx: {name: '*BingFinance*', type: family}
   - !appx: {name: '*BingSports*', type: family}
+  - !appx: {name: '*BingSearch*', type: family}
   - !appx: {name: '*MicrosoftSolitaireCollection*', type: family}
   - !appx: {name: '*GetHelp*', type: family}
   - !appx: {name: '*Getstarted*', type: family}
@@ -18,25 +19,45 @@ actions:
   - !appx: {name: '*WindowsFeedbackHub*', type: family}
   - !appx: {name: '*WindowsMaps*', type: family}
   - !appx: {name: '*YourPhone*', type: family}
+  - !appx: {name: '*CrossDevice*', type: family}
   - !appx: {name: '*ZuneMusic*', type: family}
   - !appx: {name: '*ZuneVideo*', type: family}
   - !appx: {name: '*MicrosoftTeams*', type: family}
   - !appx: {name: '*MSTeams*', type: family}
   - !appx: {name: '*OutlookForWindows*', type: family}
+  - !appx: {name: '*windowscommunicationsapps*', type: family}
   - !appx: {name: '*QuickAssist*', type: family}
   - !appx: {name: '*Windows.DevHome*', type: family}
   - !appx: {name: '*MixedReality.Portal*', type: family}
   - !appx: {name: '*Microsoft3DViewer*', type: family}
-  - !appx: {name: '*MSPaint*', type: family}
   - !appx: {name: '*SkypeApp*', type: family}
   - !appx: {name: '*549981C3F5F10*', type: family} # Cortana
+  - !appx: {name: '*MicrosoftFamily*', type: family}
+  - !appx: {name: '*Copilot*', type: family}
+  - !appx: {name: '*WebExperience*', type: family} # Widgets
   - !appx: {name: '*Disney*', type: family}
   - !appx: {name: '*Spotify*', type: family}
   - !appx: {name: '*TikTok*', type: family}
   - !appx: {name: '*Instagram*', type: family}
   - !appx: {name: '*Facebook*', type: family}
   - !appx: {name: '*LinkedInforWindows*', type: family}
+  - !appx: {name: '*Netflix*', type: family}
+  - !appx: {name: '*CandyCrush*', type: family}
+  - !appx: {name: '*Duolingo*', type: family}
 
-  # Clear shell UI caches cleanly (AME Wizard best practice)
+  # Block OEM BIOS/firmware WPBT bloatware injection & automatic app archiving
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager', value: 'DisableWpbtExecution', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Appx', value: 'AllowAutomaticAppArchiving', type: REG_DWORD, data: '0'}
+
+  # Cleanly uninstall OneDrive (never deletes user files), disable legacy optional features & Recall
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "debloat-extras.ps1"', exeDir: true, wait: true}
+
+  # Optional: Remove Microsoft Store
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "debloat-extras.ps1" -RemoveStore', exeDir: true, wait: true, option: 'remove-store'}
+
+  # Optional: Remove Xbox apps
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "debloat-extras.ps1" -RemoveXbox', exeDir: true, wait: true, option: 'remove-xbox'}
+
+  # Clear shell UI caches cleanly
   - !appx: {name: '*Client.CBS*', operation: clearCache}
   - !appx: {name: '*StartMenuExperienceHost*', operation: clearCache}

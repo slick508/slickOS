@@ -1,18 +1,36 @@
 ---
-title: Safe Background Services and Maintenance Tuning
-description: Disables strictly non-essential telemetry/legacy services and sets SysMain to Manual while preserving Store, Xbox, Audio, Network, Anti-Cheats, and SSD TRIM maintenance.
+title: Tiered Services, Scheduled Tasks, and Windows Update Pause
+description: Applies Daily/Competitive/Extreme service and scheduled task tuning with laptop protection, pauses Windows Update until 2038, and applies optional Printing/Bluetooth toggles.
 actions:
-  # Disable telemetry & legacy consumer services (safe on Win10 22H2+ and Win11 22H2-26H2)
-  - !service: {name: 'DiagTrack', operation: change, startup: 4}
-  - !service: {name: 'dmwappushservice', operation: change, startup: 4}
-  - !service: {name: 'MapsBroker', operation: change, startup: 4}
-  - !service: {name: 'RetailDemo', operation: change, startup: 4}
-  - !service: {name: 'RemoteRegistry', operation: change, startup: 4}
-  - !service: {name: 'Fax', operation: change, startup: 4}
-  - !service: {name: 'WMPNetworkSvc', operation: change, startup: 4}
+  # Preset-aware services & scheduled tasks
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "apply-services-tasks.ps1" -Preset daily', exeDir: true, wait: true, option: 'preset-daily'}
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "apply-services-tasks.ps1" -Preset competitive', exeDir: true, wait: true, option: 'preset-competitive'}
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "apply-services-tasks.ps1" -Preset extreme', exeDir: true, wait: true, option: 'preset-extreme'}
 
-  # Set SysMain (Superfetch) to Manual (reduces background disk I/O spikes on NVMe SSDs without breaking anything)
-  - !service: {name: 'SysMain', operation: change, startup: 3}
+  # Optional: Disable Print Spooler
+  - !service: {name: 'Spooler', operation: change, startup: 4, option: 'disable-printing'}
+  - !service: {name: 'PrintNotify', operation: change, startup: 4, option: 'disable-printing', errorAction: Ignore}
+
+  # Optional: Disable Bluetooth services
+  - !service: {name: 'bthserv', operation: change, startup: 4, option: 'disable-bluetooth'}
+  - !service: {name: 'BTAGService', operation: change, startup: 4, option: 'disable-bluetooth', errorAction: Ignore}
+
+  # Always pause/disable Windows Update until 2038 (no automatic driver/OS updates)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', value: 'NoAutoUpdate', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', value: 'AUOptions', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', value: 'NoAutoRebootWithLoggedOnUsers', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', value: 'DisableOSUpgrade', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', value: 'DisableDualScan', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', value: 'ExcludeWUDriversInQualityUpdate', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching', value: 'DontSearchWindowsUpdate', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings', value: 'PauseFeatureUpdatesStartTime', type: REG_SZ, data: '2025-01-01T00:00:00Z'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings', value: 'PauseFeatureUpdatesEndTime', type: REG_SZ, data: '2038-01-19T03:14:07Z'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings', value: 'PauseQualityUpdatesStartTime', type: REG_SZ, data: '2025-01-01T00:00:00Z'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings', value: 'PauseQualityUpdatesEndTime', type: REG_SZ, data: '2038-01-19T03:14:07Z'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings', value: 'PauseUpdatesExpiryTime', type: REG_SZ, data: '2038-01-19T03:14:07Z'}
+  - !service: {name: 'wuauserv', operation: change, startup: 4}
+  - !service: {name: 'UsoSvc', operation: change, startup: 4}
+  - !service: {name: 'WaaSMedicSvc', operation: change, startup: 4, errorAction: Ignore}
 
   # Keep Automatic Maintenance enabled for SSD TRIM, but prevent it from waking the PC
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance', value: 'WakeUp', type: REG_DWORD, data: '0'}

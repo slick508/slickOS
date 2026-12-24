@@ -1,19 +1,31 @@
 ---
-title: Gaming Runtimes, Browser, and Base Apps Installer
-description: Silently installs VC++ 2015-2022 (x64 & x86 / vcruntime140.dll), DirectX, and user-selected browser/apps via Winget (gracefully skips if offline).
+title: Official Direct Installers, Edge Handling, Taskbar Pinning, and Final Health
+description: Installs VC++ 2015-2022, DirectX, 7-Zip 24.04 (+ config), selected browsers & Discord via direct official downloads (zero Winget), handles Edge safely, pins only Explorer + browser to taskbar, and runs final health checks.
 actions:
-  # Essential Gaming Runtimes (enabled by default)
-  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "runtimes"', exeDir: true, wait: true, option: 'opt-gaming-runtimes'}
+  # Mandatory: VC++ 2015-2022 (x64 & x86 / vcruntime140.dll) + DirectX Runtime
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "runtimes"', exeDir: true, wait: true}
 
-  # Browsers
+  # Mandatory: 7-Zip 24.04 + 7-ZIP Config.bat
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "7zip"', exeDir: true, wait: true}
+
+  # Mandatory: slick toolbox + elevated Desktop shortcut
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-toolbox.ps1"', exeDir: true, wait: true}
+
+  # Optional Browsers (direct official downloads)
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "chrome"', exeDir: true, wait: true, option: 'browser-chrome'}
   - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "brave"', exeDir: true, wait: true, option: 'browser-brave'}
   - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "firefox"', exeDir: true, wait: true, option: 'browser-firefox'}
-  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "chrome"', exeDir: true, wait: true, option: 'browser-chrome'}
-  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "zen"', exeDir: true, wait: true, option: 'browser-zen'}
 
-  # Base Apps
-  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "7zip"', exeDir: true, wait: true, option: 'app-7zip'}
-  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "discord"', exeDir: true, wait: true, option: 'app-discord'}
-  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "steam"', exeDir: true, wait: true, option: 'app-steam'}
-  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "obs"', exeDir: true, wait: true, option: 'app-obs'}
-  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-apps.ps1" -App "afterburner"', exeDir: true, wait: true, option: 'app-afterburner'}
+  # Optional Discord (runs unelevated as currentUser via explorer.exe after cleaning SquirrelTemp)
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "install-discord.ps1"', exeDir: true, wait: true, runas: currentUser, option: 'install-discord'}
+
+  # Edge handling (runs AFTER browsers are installed so safety gate detects the new browser)
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "remove-edge.ps1"', exeDir: true, wait: true, option: 'edge-remove'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'StartupBoostEnabled', type: REG_DWORD, data: '0', option: 'edge-keep'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'BackgroundModeEnabled', type: REG_DWORD, data: '0', option: 'edge-keep'}
+
+  # Clean taskbar via IPinnedList3 (leave ONLY File Explorer + chosen browser) & register FirstLogon polish
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "configure-taskbar.ps1"', exeDir: true, wait: true, runas: currentUser}
+
+  # Final health check (ensure SSD TRIM, maintenance tasks, laptop safety)
+  - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "health-check.ps1"', exeDir: true, wait: true}

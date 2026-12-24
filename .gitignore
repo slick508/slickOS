@@ -1,9 +1,16 @@
 # Build artifacts & staging
 dist/_staging/
+_ref/
 *.log
+*.obj
+*.pdb
+*.tmp
+*.res
+*.ilk
 
-# Rust tweaker build output
-tweaker/target/
+# C++ toolbox build output & third-party dependencies
+toolbox/build/
+toolbox/third_party/
 
 # Legacy unused v0.1/v0.2 drafts
 playbook/Executables/apply-power-and-msi.ps1

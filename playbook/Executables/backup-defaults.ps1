@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-    Salva um snapshot completo do estado original do Windows em C:\ProgramData\slickOS\backups\
-    antes de qualquer modificacao do slickOS, garantindo reversao limpa no futuro.
+    Saves a full pre-install snapshot of Windows settings, services, power scheme, BCD,
+    and hardware/laptop detection to C:\ProgramData\slickOS\backups\.
 #>
 $ErrorActionPreference = "SilentlyContinue"
 
@@ -10,35 +10,69 @@ if (-not (Test-Path $BackupDir)) {
     New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
 }
 
-$SnapshotFile = Join-Path $BackupDir "pre-install-snapshot.json"
-
-# Nao sobrescreve um snapshot original ja existente (preserva o estado de fabrica)
-if (Test-Path $SnapshotFile) {
-    exit 0
+# Robust Laptop vs Desktop detection (ChassisTypes + Win32_Battery)
+$portableChassis = @(8, 9, 10, 11, 12, 14, 18, 21, 30, 31, 32)
+$desktopChassis  = @(3, 4, 5, 6, 7, 13, 15, 16, 24, 35, 36)
+$enclosure = Get-CimInstance Win32_SystemEnclosure -ErrorAction SilentlyContinue
+$chassisTypes = @()
+if ($enclosure -and $enclosure.ChassisTypes) {
+    $chassisTypes = @($enclosure.ChassisTypes | ForEach-Object { [int]$_ })
 }
+$hasBattery = $null -ne (Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)
+$isPortableChassis = ($chassisTypes | Where-Object { $portableChassis -contains $_ }).Count -gt 0
+$isDesktopChassis  = ($chassisTypes | Where-Object { $desktopChassis -contains $_ }).Count -gt 0
+$isLaptop = $isPortableChassis -or ($hasBattery -and -not $isDesktopChassis)
+
+$Os  = Get-CimInstance Win32_OperatingSystem
+$Cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+
+[ordered]@{
+    DeviceType   = if ($isLaptop) { "Laptop" } else { "Desktop" }
+    IsLaptop     = $isLaptop
+    HasBattery   = $hasBattery
+    ChassisTypes = $chassisTypes
+    CpuName      = $Cpu.Name
+    WindowsBuild = $Os.BuildNumber
+} | ConvertTo-Json | Out-File -FilePath (Join-Path $BackupDir "device-info.json") -Encoding utf8
+
+# Backup all Windows Services startup values once
+$ServicesBackup = Join-Path $BackupDir "services-original.csv"
+if (-not (Test-Path $ServicesBackup)) {
+    $svcList = Get-ChildItem "HKLM:\SYSTEM\CurrentControlSet\Services" -ErrorAction SilentlyContinue | ForEach-Object {
+        $p = Get-ItemProperty -Path $_.PSPath -ErrorAction SilentlyContinue
+        if ($null -ne $p.Start) {
+            [PSCustomObject]@{
+                Name             = $_.PSChildName
+                Start            = $p.Start
+                DelayedAutostart = $p.DelayedAutostart
+            }
+        }
+    }
+    $svcList | Export-Csv -Path $ServicesBackup -NoTypeInformation -Encoding utf8
+}
+
+# Pre-install snapshot (never overwrites original factory snapshot)
+$SnapshotFile = Join-Path $BackupDir "pre-install-snapshot.json"
+if (Test-Path $SnapshotFile) { exit 0 }
 
 function Read-RegValue {
     param([string]$Path, [string]$Name)
     if (-not (Test-Path $Path)) { return @{ Exists = $false; Value = $null } }
     $props = Get-ItemProperty -Path $Path -Name $Name -ErrorAction SilentlyContinue
-    if ($null -eq $props -or $null -eq $props.$Name) {
-        return @{ Exists = $false; Value = $null }
-    }
+    if ($null -eq $props -or $null -eq $props.$Name) { return @{ Exists = $false; Value = $null } }
     return @{ Exists = $true; Value = $props.$Name }
 }
 
-$Os = Get-CimInstance Win32_OperatingSystem
-$Cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
-
 $Snapshot = [ordered]@{
-    TimestampUtc = (Get-Date).ToUniversalTime().ToString("o")
-    PlaybookVersion = "1.0.0"
-    WindowsCaption = $Os.Caption
-    WindowsBuild = $Os.BuildNumber
-    CpuName = $Cpu.Name
+    TimestampUtc      = (Get-Date).ToUniversalTime().ToString("o")
+    PlaybookVersion   = "2.0.0"
+    WindowsCaption    = $Os.Caption
+    WindowsBuild      = $Os.BuildNumber
+    CpuName           = $Cpu.Name
+    IsLaptop          = $isLaptop
     ActivePowerScheme = (powercfg /getactivescheme)
-    BcdEnum = ((bcdedit /enum "{current}") -join "`n")
-    Registry = [ordered]@{
+    BcdEnum           = ((bcdedit /enum "{current}") -join "`n")
+    Registry          = [ordered]@{
         Win32PrioritySeparation = Read-RegValue "HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl" "Win32PrioritySeparation"
         SystemResponsiveness    = Read-RegValue "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile" "SystemResponsiveness"
         NetworkThrottlingIndex  = Read-RegValue "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile" "NetworkThrottlingIndex"

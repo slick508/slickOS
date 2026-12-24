@@ -1,6 +1,6 @@
 ---
-title: Clean BCD Timers and X3D/Hybrid-Safe Power Plan
-description: Removes harmful forced HPET/dynamic-tick overrides, disables Fast Startup and Power Throttling, and applies hardware-aware competitive power settings.
+title: Clean BCD Timers and slickOS Power Plan
+description: Removes harmful forced HPET/dynamic-tick overrides, disables Fast Startup, Power Throttling, Reserved Storage, and Desktop Hibernation, and applies the hardware-aware slickOS power plan.
 actions:
   # Disable Power Throttling
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling', value: 'PowerThrottlingOff', type: REG_DWORD, data: '1'}
@@ -11,12 +11,13 @@ actions:
   # Disable USB Selective Suspend globally
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\USB', value: 'DisableSelectiveSuspend', type: REG_DWORD, data: '1'}
 
-  # Clean BCD timers: delete useplatformclock (forced HPET hurts latency) & disabledynamictick (breaks sleep on laptops/handhelds)
+  # Clean BCD timers & disable Reserved Storage
   - !powerShell:
       command: |
         bcdedit /deletevalue useplatformclock 2>$null | Out-Null
         bcdedit /deletevalue disabledynamictick 2>$null | Out-Null
         bcdedit /set bootmenupolicy Legacy 2>$null | Out-Null
+        DISM /Online /Set-ReservedStorageState /State:Disabled 2>$null | Out-Null
 
-  # Apply hardware-aware Power Plan script (AMD Dual-CCD X3D / Intel Hybrid / Laptop AC-only safe)
+  # Apply hardware-aware "slickOS" Power Plan (AMD Dual-CCD X3D / Intel Hybrid / Laptop AC-only safe)
   - !run: {exe: 'powershell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File "apply-power-plan.ps1"', exeDir: true, wait: true}

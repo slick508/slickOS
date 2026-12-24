@@ -1,6 +1,6 @@
 ---
 title: Network Stability Optimizations
-description: Disables network throttling, SMB bandwidth throttling, and NIC power-saving features while preserving Teredo, Interrupt Moderation defaults, and TCP congestion provider stability.
+description: Disables NetworkThrottlingIndex (0xffffffff), SMB bandwidth throttling, and physical NIC power-saving features while preserving IPv6, file sharing, and TCP stack stability.
 actions:
   # Disable NetworkThrottlingIndex (0xffffffff = 4294967295)
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NetworkThrottlingIndex', type: REG_DWORD, data: '4294967295'}
@@ -8,21 +8,28 @@ actions:
   # Disable SMB bandwidth throttling
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters', value: 'EnableBandwidthThrottling', type: REG_DWORD, data: '0'}
 
-  # Disable NIC power-saving features (EEE, Green Ethernet, DMA Coalescing) on active physical adapters
+  # Disable NIC power-saving features on active physical adapters (preserves IPv6 & LAN sharing)
   - !powerShell:
       command: |
         $adapters = Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' }
+        $regProps = @(
+            "*EEE", "*GreenEthernet", "*SelectiveSuspend", "ULPMode", "GigaLite",
+            "PowerSavingMode", "*PMARPOffload", "*PMNSOffload", "*WakeOnPattern",
+            "EnableGreenEthernet", "AdvancedEEE", "DMACoalescing"
+        )
+        $dispProps = @(
+            "Energy-Efficient Ethernet", "EEE", "Green Ethernet",
+            "Power Saving Mode", "Ultra Low Power Mode", "DMA Coalescing", "Gigabit Lite"
+        )
         foreach ($nic in $adapters) {
             Disable-NetAdapterPowerManagement -Name $nic.Name -ErrorAction SilentlyContinue
-            $props = @(
-                "Energy-Efficient Ethernet",
-                "EEE",
-                "Green Ethernet",
-                "Power Saving Mode",
-                "Ultra Low Power Mode",
-                "DMA Coalescing"
-            )
-            foreach ($p in $props) {
-                Set-NetAdapterAdvancedProperty -Name $nic.Name -DisplayName $p -DisplayValue "Disabled" -ErrorAction SilentlyContinue
+            foreach ($rk in $regProps) {
+                $ap = Get-NetAdapterAdvancedProperty -Name $nic.Name -RegistryKeyword $rk -ErrorAction SilentlyContinue
+                if ($ap) {
+                    Set-NetAdapterAdvancedProperty -Name $nic.Name -RegistryKeyword $rk -RegistryValue 0 -NoRestart -ErrorAction SilentlyContinue
+                }
+            }
+            foreach ($dp in $dispProps) {
+                Set-NetAdapterAdvancedProperty -Name $nic.Name -DisplayName $dp -DisplayValue "Disabled" -NoRestart -ErrorAction SilentlyContinue
             }
         }
