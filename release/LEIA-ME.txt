@@ -1,0 +1,20 @@
+slickOS v2.0.0 - Guia Rapido
+==============================
+
+1. Execute "Baixar-slickOS.bat" para baixar automaticamente:
+   - AME Beta oficial (pasta "AME Beta\")
+   - Playbook "slickOS.apbx" mais recente
+
+2. Antes de aplicar:
+   - Windows 10 22H2 ou Windows 11 (22H2-26H2) sem atualizacoes pendentes
+   - Desative temporariamente a Protecao em Tempo Real e Adulteracao no Seguranca do Windows
+
+3. Como aplicar:
+   - Abra o executavel dentro de "AME Beta\"
+   - Arraste ou selecione o arquivo "slickOS.apbx"
+   - Escolha seu preset (Daily Use, Competitive ou Extreme) e conclua o wizard
+   - O PC reiniciara automaticamente ao finalizar
+
+4. Apos reiniciar:
+   - O wallpaper oficial, mouse sem aceleracao, barra centralizada limpa e privacidade ja estarao aplicados
+   - O atalho elevado "slick toolbox" estara pronto na Area de Trabalho (e no Menu Iniciar)

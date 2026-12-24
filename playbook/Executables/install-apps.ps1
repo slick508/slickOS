@@ -76,12 +76,16 @@ switch ($App) {
     }
 
     "7zip" {
-        $sz = Join-Path $TempDir "7z2404-x64.exe"
-        if (Download-Official "https://www.7-zip.org/a/7z2404-x64.exe" $sz) {
+        $sz = Join-Path $TempDir "7z2409-x64.exe"
+        $szOk = Download-Official "https://www.7-zip.org/a/7z2409-x64.exe" $sz
+        if (-not $szOk) {
+            $szOk = Download-Official "https://github.com/ip7z/7zip/releases/download/24.09/7z2409-x64.exe" $sz
+        }
+        if ($szOk) {
             $ec = Run-Silent $sz "/S"
-            Write-Log "7-Zip 24.04 x64 exit=$ec"
+            Write-Log "7-Zip 24.09 x64 exit=$ec"
             Remove-Item $sz -Force
-        } else { Write-Log "WARN: Failed to download 7-Zip 24.04" }
+        } else { Write-Log "WARN: Failed to download 7-Zip 24.09" }
 
         $cfgBat = Join-Path $PSScriptRoot "7-ZIP Config.bat"
         if (Test-Path $cfgBat) {

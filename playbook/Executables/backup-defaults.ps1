@@ -5,9 +5,18 @@
 #>
 $ErrorActionPreference = "SilentlyContinue"
 
-$BackupDir = "C:\ProgramData\slickOS\backups"
+$SlickRoot = "C:\ProgramData\slickOS"
+$BackupDir = Join-Path $SlickRoot "backups"
 if (-not (Test-Path $BackupDir)) {
     New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
+}
+
+# Stage shared assets into C:\ProgramData\slickOS while elevated (avoids ACL errors in currentUser tasks)
+foreach ($asset in @("SlickNative.cs", "wallpaper.png")) {
+    $srcAsset = Join-Path $PSScriptRoot $asset
+    if (Test-Path $srcAsset) {
+        Copy-Item -Path $srcAsset -Destination (Join-Path $SlickRoot $asset) -Force
+    }
 }
 
 # Robust Laptop vs Desktop detection (ChassisTypes + Win32_Battery)

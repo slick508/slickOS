@@ -8,8 +8,13 @@
 $ErrorActionPreference = "SilentlyContinue"
 
 $LogDir = "C:\ProgramData\slickOS\logs"
-if (-not (Test-Path $LogDir)) { New-Item -ItemType Directory -Path $LogDir -Force | Out-Null }
-$LogFile = Join-Path $LogDir "apps-install.log"
+$LogFile = Join-Path $env:TEMP "slickOS-discord.log"
+try {
+    if (-not (Test-Path $LogDir)) { New-Item -ItemType Directory -Path $LogDir -Force -ErrorAction Stop | Out-Null }
+    $probe = Join-Path $LogDir "apps-install.log"
+    "" | Out-File -FilePath $probe -Append -Encoding utf8 -ErrorAction Stop
+    $LogFile = $probe
+} catch {}
 function Write-Log([string]$Msg) {
     $ts = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
     "[$ts] [discord] $Msg" | Out-File -FilePath $LogFile -Append -Encoding utf8

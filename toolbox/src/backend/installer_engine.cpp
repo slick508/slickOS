@@ -24,7 +24,7 @@ const char* InstallerEngine::CategoryName(AppCategory c) {
 InstallerEngine::InstallerEngine() {
     m_apps = {
         // Utilitários
-        { "7zip", "7-Zip", "Compactador 24.04 x64 + associações limpas.", AppCategory::Utilities, InstallMethod::Custom7Zip, "https://www.7-zip.org/a/7z2404-x64.exe", "/S" },
+        { "7zip", "7-Zip", "Compactador 24.09 x64 + associações limpas.", AppCategory::Utilities, InstallMethod::Custom7Zip, "https://www.7-zip.org/a/7z2409-x64.exe", "/S" },
         { "autoruns", "Autoruns", "Gerencia inicialização e serviços (Sysinternals).", AppCategory::Utilities, InstallMethod::DirectZip, "https://download.sysinternals.com/files/Autoruns.zip", "" },
         { "everything", "Everything", "Busca instantânea de arquivos no NTFS.", AppCategory::Utilities, InstallMethod::DirectExe, "https://www.voidtools.com/Everything-1.4.1.1026.x64-Setup.exe", "/S" },
         { "geek", "Geek Uninstaller", "Desinstalador portátil leve e limpo.", AppCategory::Utilities, InstallMethod::DirectZip, "https://geekuninstaller.com/geek.zip", "" },
@@ -228,8 +228,11 @@ bool InstallerEngine::ExecuteInstall(InstallerApp& app) {
     }
 
     if (app.method == InstallMethod::Custom7Zip) {
-        std::string setup = dlDir + "\\7z2404-x64.exe";
-        if (!DownloadFile(app.url, setup, dlProgress)) return false;
+        std::string setup = dlDir + "\\7z2409-x64.exe";
+        if (!DownloadFile(app.url, setup, dlProgress)) {
+            if (!DownloadFile("https://github.com/ip7z/7zip/releases/download/24.09/7z2409-x64.exe", setup, dlProgress))
+                return false;
+        }
         auto pr = RunHiddenProcess(Utf8ToWide(setup), L"/S", 120000);
         std::error_code ec; fs::remove(Utf8ToWide(setup), ec);
 

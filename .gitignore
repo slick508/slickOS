@@ -20,6 +20,11 @@ playbook/Configuration/Tasks/05-network.yml
 playbook/Configuration/Tasks/06-win11-only.yml
 playbook/Configuration/Tasks/07-security-options.yml
 
+# Release downloaded binaries (keep downloader scripts tracked)
+release/AME Beta/
+release/*.zip
+release/*.apbx
+
 # OS junk
 Thumbs.db
 desktop.ini
