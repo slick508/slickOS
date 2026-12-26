@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v2.0.0-111114?style=flat-square&labelColor=09090B" alt="Version v2.0.0" />
+  <img src="https://img.shields.io/badge/version-v2.0.1-111114?style=flat-square&labelColor=09090B" alt="Version v2.0.1" />
   <img src="https://img.shields.io/badge/Windows-10%2022H2%20%7C%2011%2022H2--26H2-111114?style=flat-square&labelColor=09090B" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/toolbox-C%2B%2B20%20Native-111114?style=flat-square&labelColor=09090B" alt="C++20 Native" />
   <img src="https://img.shields.io/badge/AME%20Wizard-playbook-111114?style=flat-square&labelColor=09090B" alt="AME Wizard" />
